@@ -359,8 +359,11 @@ else
     exec {fd}< <(echo "$startdir")
 fi
 
-# Early consistency check for signed database
-if (( ! sign_pkg )); then
+# Early consistency check for signed database (except if --dry-run)
+if (( dry_run )); then
+    : # Do nothing
+
+elif (( ! sign_pkg )); then
     # repo-add --sign: <name>.db.sig, <name>.files.sig (or AUR_DBEXT)
     db_sigs=("$db_root/$db_name.${db_ext:-db}".sig "$db_root/$db_name.files${db_ext#db}".sig)
 
@@ -377,7 +380,10 @@ elif [[ -v GPGKEY ]]; then
     gpg_args+=(-u "$GPGKEY")
 fi
 
-if (( chroot )); then
+# Pre-create chroot (except if --dry-run)
+if (( dry_run )); then
+    : # Do nothing
+elif (( chroot )); then
     # Update pacman and makepkg configuration for the chroot build
     # queue. A full system upgrade is run on the /root container to
     # avoid lenghty upgrades for makechrootpkg -u.
