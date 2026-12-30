@@ -376,7 +376,7 @@ elif (( ! sign_pkg )); then
 
 elif [[ -v GPGKEY ]]; then
     #shellcheck disable=SC2086
-    ${AUR_GPG:-gpg} --list-keys "$GPGKEY"
+    ${AUR_GPG:-gpg} --list-keys "$GPGKEY" >&2
     gpg_args+=(-u "$GPGKEY")
 fi
 
